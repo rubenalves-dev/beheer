@@ -64,6 +64,8 @@ func NewRouter(cfg *config.Config, authSvc auth.Service, memberSvc membership.Se
 		r.Route("/api/v1/modalities", func(r chi.Router) {
 			r.Post("/", modalityHandler.CreateModality)
 			r.Get("/", modalityHandler.ListModalities)
+			r.Get("/{modalityID}/weight-categories", modalityHandler.ListWeightCategories)
+			r.Post("/weight-categories", modalityHandler.CreateWeightCategory)
 		})
 		r.Route("/api/v1/seasons", func(r chi.Router) {
 			r.Post("/", modalityHandler.CreateSeason)

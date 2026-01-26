@@ -112,3 +112,21 @@ func (s *service) UpdateModalityPrice(ctx context.Context, id uuid.UUID, orgID u
 	params.OrganizationID = orgID
 	return s.repo.UpdateModalityPrice(ctx, params)
 }
+
+func (s *service) CreateWeightCategory(ctx context.Context, arg db.CreateWeightCategoryParams) (db.WeightCategory, error) {
+	return s.repo.CreateWeightCategory(ctx, arg)
+}
+
+func (s *service) GetWeightCategory(ctx context.Context, id uuid.UUID, orgID uuid.UUID) (db.WeightCategory, error) {
+	return s.repo.GetWeightCategoryByID(ctx, id, orgID)
+}
+
+func (s *service) ListWeightCategories(ctx context.Context, modalityID uuid.UUID, orgID uuid.UUID) ([]db.WeightCategory, error) {
+	return s.repo.ListWeightCategoriesByModality(ctx, modalityID, orgID)
+}
+
+func (s *service) UpdateWeightCategory(ctx context.Context, id uuid.UUID, orgID uuid.UUID, arg db.UpdateWeightCategoryParams) (db.WeightCategory, error) {
+	arg.ID = id
+	arg.OrganizationID = orgID
+	return s.repo.UpdateWeightCategory(ctx, arg)
+}

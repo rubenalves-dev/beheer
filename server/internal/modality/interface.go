@@ -22,6 +22,11 @@ type Repository interface {
 	GetModalityPriceByID(ctx context.Context, id uuid.UUID, orgID uuid.UUID) (db.ModalityPrice, error)
 	ListModalityPricesBySeason(ctx context.Context, seasonID uuid.UUID, orgID uuid.UUID) ([]db.ListModalityPricesBySeasonRow, error)
 	UpdateModalityPrice(ctx context.Context, arg db.UpdateModalityPriceParams) (db.ModalityPrice, error)
+
+	CreateWeightCategory(ctx context.Context, arg db.CreateWeightCategoryParams) (db.WeightCategory, error)
+	GetWeightCategoryByID(ctx context.Context, id uuid.UUID, orgID uuid.UUID) (db.WeightCategory, error)
+	ListWeightCategoriesByModality(ctx context.Context, modalityID uuid.UUID, orgID uuid.UUID) ([]db.WeightCategory, error)
+	UpdateWeightCategory(ctx context.Context, arg db.UpdateWeightCategoryParams) (db.WeightCategory, error)
 }
 
 type Service interface {
@@ -39,4 +44,9 @@ type Service interface {
 	GetModalityPrice(ctx context.Context, id uuid.UUID, orgID uuid.UUID) (db.ModalityPrice, error)
 	ListModalityPrices(ctx context.Context, seasonID uuid.UUID, orgID uuid.UUID) ([]db.ListModalityPricesBySeasonRow, error)
 	UpdateModalityPrice(ctx context.Context, id uuid.UUID, orgID uuid.UUID, params db.UpdateModalityPriceParams) (db.ModalityPrice, error)
+
+	CreateWeightCategory(ctx context.Context, arg db.CreateWeightCategoryParams) (db.WeightCategory, error)
+	GetWeightCategory(ctx context.Context, id uuid.UUID, orgID uuid.UUID) (db.WeightCategory, error)
+	ListWeightCategories(ctx context.Context, modalityID uuid.UUID, orgID uuid.UUID) ([]db.WeightCategory, error)
+	UpdateWeightCategory(ctx context.Context, id uuid.UUID, orgID uuid.UUID, arg db.UpdateWeightCategoryParams) (db.WeightCategory, error)
 }

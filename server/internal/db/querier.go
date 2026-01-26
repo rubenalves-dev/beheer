@@ -24,6 +24,7 @@ type Querier interface {
 	CreateSeason(ctx context.Context, arg CreateSeasonParams) (Season, error)
 	CreateSubscription(ctx context.Context, arg CreateSubscriptionParams) (Subscription, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	CreateWeightCategory(ctx context.Context, arg CreateWeightCategoryParams) (WeightCategory, error)
 	GetEnrollmentByID(ctx context.Context, arg GetEnrollmentByIDParams) (Enrollment, error)
 	GetInvoiceByID(ctx context.Context, arg GetInvoiceByIDParams) (Invoice, error)
 	GetMemberByID(ctx context.Context, arg GetMemberByIDParams) (Member, error)
@@ -33,6 +34,7 @@ type Querier interface {
 	GetSeasonByID(ctx context.Context, arg GetSeasonByIDParams) (Season, error)
 	GetSubscriptionByID(ctx context.Context, arg GetSubscriptionByIDParams) (Subscription, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
+	GetWeightCategoryByID(ctx context.Context, arg GetWeightCategoryByIDParams) (WeightCategory, error)
 	// This is a placeholder for sqlc to generate the initial files
 	HealthCheck(ctx context.Context) (int32, error)
 	LinkUserToOrganization(ctx context.Context, arg LinkUserToOrganizationParams) error
@@ -49,6 +51,7 @@ type Querier interface {
 	ListModalityPricesBySeason(ctx context.Context, arg ListModalityPricesBySeasonParams) ([]ListModalityPricesBySeasonRow, error)
 	ListSeasons(ctx context.Context, organizationID uuid.UUID) ([]Season, error)
 	ListSubscriptionsByMember(ctx context.Context, arg ListSubscriptionsByMemberParams) ([]ListSubscriptionsByMemberRow, error)
+	ListWeightCategoriesByModality(ctx context.Context, arg ListWeightCategoriesByModalityParams) ([]WeightCategory, error)
 	UpdateEnrollmentStatus(ctx context.Context, arg UpdateEnrollmentStatusParams) (Enrollment, error)
 	UpdateInvoiceStatus(ctx context.Context, arg UpdateInvoiceStatusParams) (Invoice, error)
 	UpdateMember(ctx context.Context, arg UpdateMemberParams) (Member, error)
@@ -56,6 +59,7 @@ type Querier interface {
 	UpdateModalityPrice(ctx context.Context, arg UpdateModalityPriceParams) (ModalityPrice, error)
 	UpdateSeason(ctx context.Context, arg UpdateSeasonParams) (Season, error)
 	UpdateSubscriptionStatus(ctx context.Context, arg UpdateSubscriptionStatusParams) (Subscription, error)
+	UpdateWeightCategory(ctx context.Context, arg UpdateWeightCategoryParams) (WeightCategory, error)
 	UploadMemberDocument(ctx context.Context, arg UploadMemberDocumentParams) (MemberDocument, error)
 	UpsertAthlete(ctx context.Context, arg UpsertAthleteParams) (Athlete, error)
 }

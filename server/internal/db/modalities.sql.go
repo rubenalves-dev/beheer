@@ -126,6 +126,47 @@ func (q *Queries) CreateSeason(ctx context.Context, arg CreateSeasonParams) (Sea
 	return i, err
 }
 
+const createWeightCategory = `-- name: CreateWeightCategory :one
+INSERT INTO weight_categories (
+    organization_id, modality_id, name, min_weight, max_weight, gender
+) VALUES (
+    $1, $2, $3, $4, $5, $6
+) RETURNING id, organization_id, modality_id, name, min_weight, max_weight, gender, created_at, updated_at
+`
+
+type CreateWeightCategoryParams struct {
+	OrganizationID uuid.UUID `json:"organization_id"`
+	ModalityID     uuid.UUID `json:"modality_id"`
+	Name           string    `json:"name"`
+	MinWeight      float64   `json:"min_weight"`
+	MaxWeight      float64   `json:"max_weight"`
+	Gender         Gender    `json:"gender"`
+}
+
+func (q *Queries) CreateWeightCategory(ctx context.Context, arg CreateWeightCategoryParams) (WeightCategory, error) {
+	row := q.db.QueryRow(ctx, createWeightCategory,
+		arg.OrganizationID,
+		arg.ModalityID,
+		arg.Name,
+		arg.MinWeight,
+		arg.MaxWeight,
+		arg.Gender,
+	)
+	var i WeightCategory
+	err := row.Scan(
+		&i.ID,
+		&i.OrganizationID,
+		&i.ModalityID,
+		&i.Name,
+		&i.MinWeight,
+		&i.MaxWeight,
+		&i.Gender,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getModalityByID = `-- name: GetModalityByID :one
 SELECT id, organization_id, name, notes, created_at, updated_at FROM modalities
 WHERE id = $1 AND organization_id = $2
@@ -199,6 +240,33 @@ func (q *Queries) GetSeasonByID(ctx context.Context, arg GetSeasonByIDParams) (S
 		&i.Name,
 		&i.StartAt,
 		&i.EndAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getWeightCategoryByID = `-- name: GetWeightCategoryByID :one
+SELECT id, organization_id, modality_id, name, min_weight, max_weight, gender, created_at, updated_at FROM weight_categories
+WHERE id = $1 AND organization_id = $2
+`
+
+type GetWeightCategoryByIDParams struct {
+	ID             uuid.UUID `json:"id"`
+	OrganizationID uuid.UUID `json:"organization_id"`
+}
+
+func (q *Queries) GetWeightCategoryByID(ctx context.Context, arg GetWeightCategoryByIDParams) (WeightCategory, error) {
+	row := q.db.QueryRow(ctx, getWeightCategoryByID, arg.ID, arg.OrganizationID)
+	var i WeightCategory
+	err := row.Scan(
+		&i.ID,
+		&i.OrganizationID,
+		&i.ModalityID,
+		&i.Name,
+		&i.MinWeight,
+		&i.MaxWeight,
+		&i.Gender,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -337,6 +405,47 @@ func (q *Queries) ListSeasons(ctx context.Context, organizationID uuid.UUID) ([]
 	return items, nil
 }
 
+const listWeightCategoriesByModality = `-- name: ListWeightCategoriesByModality :many
+SELECT id, organization_id, modality_id, name, min_weight, max_weight, gender, created_at, updated_at FROM weight_categories
+WHERE modality_id = $1 AND organization_id = $2
+ORDER BY min_weight ASC
+`
+
+type ListWeightCategoriesByModalityParams struct {
+	ModalityID     uuid.UUID `json:"modality_id"`
+	OrganizationID uuid.UUID `json:"organization_id"`
+}
+
+func (q *Queries) ListWeightCategoriesByModality(ctx context.Context, arg ListWeightCategoriesByModalityParams) ([]WeightCategory, error) {
+	rows, err := q.db.Query(ctx, listWeightCategoriesByModality, arg.ModalityID, arg.OrganizationID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []WeightCategory
+	for rows.Next() {
+		var i WeightCategory
+		if err := rows.Scan(
+			&i.ID,
+			&i.OrganizationID,
+			&i.ModalityID,
+			&i.Name,
+			&i.MinWeight,
+			&i.MaxWeight,
+			&i.Gender,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const updateModality = `-- name: UpdateModality :one
 UPDATE modalities
 SET 
@@ -461,6 +570,51 @@ func (q *Queries) UpdateSeason(ctx context.Context, arg UpdateSeasonParams) (Sea
 		&i.Name,
 		&i.StartAt,
 		&i.EndAt,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const updateWeightCategory = `-- name: UpdateWeightCategory :one
+UPDATE weight_categories
+SET 
+    name = $3,
+    min_weight = $4,
+    max_weight = $5,
+    gender = $6,
+    updated_at = NOW()
+WHERE id = $1 AND organization_id = $2
+RETURNING id, organization_id, modality_id, name, min_weight, max_weight, gender, created_at, updated_at
+`
+
+type UpdateWeightCategoryParams struct {
+	ID             uuid.UUID `json:"id"`
+	OrganizationID uuid.UUID `json:"organization_id"`
+	Name           string    `json:"name"`
+	MinWeight      float64   `json:"min_weight"`
+	MaxWeight      float64   `json:"max_weight"`
+	Gender         Gender    `json:"gender"`
+}
+
+func (q *Queries) UpdateWeightCategory(ctx context.Context, arg UpdateWeightCategoryParams) (WeightCategory, error) {
+	row := q.db.QueryRow(ctx, updateWeightCategory,
+		arg.ID,
+		arg.OrganizationID,
+		arg.Name,
+		arg.MinWeight,
+		arg.MaxWeight,
+		arg.Gender,
+	)
+	var i WeightCategory
+	err := row.Scan(
+		&i.ID,
+		&i.OrganizationID,
+		&i.ModalityID,
+		&i.Name,
+		&i.MinWeight,
+		&i.MaxWeight,
+		&i.Gender,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)

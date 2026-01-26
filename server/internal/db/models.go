@@ -466,3 +466,15 @@ type User struct {
 	ActivatedAt  pgtype.Timestamptz `json:"activated_at"`
 	ArchivedAt   pgtype.Timestamptz `json:"archived_at"`
 }
+
+type WeightCategory struct {
+	ID             uuid.UUID          `json:"id"`
+	OrganizationID uuid.UUID          `json:"organization_id"`
+	ModalityID     uuid.UUID          `json:"modality_id"`
+	Name           string             `json:"name"`
+	MinWeight      float64            `json:"min_weight"`
+	MaxWeight      float64            `json:"max_weight"`
+	Gender         Gender             `json:"gender"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
+}

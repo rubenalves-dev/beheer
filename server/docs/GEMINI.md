@@ -26,6 +26,7 @@
 
 - **Billing Module:** Implemented Invoices, InvoiceItems, and Subscriptions.
 - **Modality Module:** Implemented Modalities, Seasons, and ModalityPrices.
+- **Club Module:** Implemented Weight Categories and foundational data management for sports clubs.
 - **Enrollment Module:** Implemented member enrollment with automated billing orchestration.
-- **Database Schema:** Added migrations `004_billing_schema.sql` and `005_enrollment_schema.sql`.
+- **Database Schema:** Added migrations `004_billing_schema.sql`, `005_enrollment_schema.sql`, and `006_club_schema.sql`.
 - **API:** Added endpoints for billing, modalities, and enrollments.

@@ -135,3 +135,45 @@ func (h *ModalityHandler) ListPrices(w http.ResponseWriter, r *http.Request) {
 
 	domain.RenderJSON(w, http.StatusOK, prices)
 }
+
+func (h *ModalityHandler) CreateWeightCategory(w http.ResponseWriter, r *http.Request) {
+	claims, _ := r.Context().Value(domain.UserClaimsKey).(*domain.UserClaims)
+	orgID, _ := uuid.Parse(claims.OrganizationID)
+
+	var params db.CreateWeightCategoryParams
+	if err := json.NewDecoder(r.Body).Decode(&params); err != nil {
+		domain.RenderError(w, http.StatusBadRequest, "INVALID_REQUEST", "Failed to parse request body")
+		return
+	}
+	params.OrganizationID = orgID
+
+	wc, err := h.svc.CreateWeightCategory(r.Context(), params)
+	if err != nil {
+		status, code := domain.MapError(err)
+		domain.RenderError(w, status, code, err.Error())
+		return
+	}
+
+	domain.RenderJSON(w, http.StatusCreated, wc)
+}
+
+func (h *ModalityHandler) ListWeightCategories(w http.ResponseWriter, r *http.Request) {
+	claims, _ := r.Context().Value(domain.UserClaimsKey).(*domain.UserClaims)
+	orgID, _ := uuid.Parse(claims.OrganizationID)
+
+	modalityIDStr := chi.URLParam(r, "modalityID")
+	modalityID, err := uuid.Parse(modalityIDStr)
+	if err != nil {
+		domain.RenderError(w, http.StatusBadRequest, "INVALID_ID", "Invalid modality ID")
+		return
+	}
+
+	categories, err := h.svc.ListWeightCategories(r.Context(), modalityID, orgID)
+	if err != nil {
+		status, code := domain.MapError(err)
+		domain.RenderError(w, status, code, err.Error())
+		return
+	}
+
+	domain.RenderJSON(w, http.StatusOK, categories)
+}

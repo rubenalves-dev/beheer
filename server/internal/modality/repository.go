@@ -74,3 +74,25 @@ func (r *repository) ListModalityPricesBySeason(ctx context.Context, seasonID uu
 func (r *repository) UpdateModalityPrice(ctx context.Context, arg db.UpdateModalityPriceParams) (db.ModalityPrice, error) {
 	return r.q.UpdateModalityPrice(ctx, arg)
 }
+
+func (r *repository) CreateWeightCategory(ctx context.Context, arg db.CreateWeightCategoryParams) (db.WeightCategory, error) {
+	return r.q.CreateWeightCategory(ctx, arg)
+}
+
+func (r *repository) GetWeightCategoryByID(ctx context.Context, id uuid.UUID, orgID uuid.UUID) (db.WeightCategory, error) {
+	return r.q.GetWeightCategoryByID(ctx, db.GetWeightCategoryByIDParams{
+		ID:             id,
+		OrganizationID: orgID,
+	})
+}
+
+func (r *repository) ListWeightCategoriesByModality(ctx context.Context, modalityID uuid.UUID, orgID uuid.UUID) ([]db.WeightCategory, error) {
+	return r.q.ListWeightCategoriesByModality(ctx, db.ListWeightCategoriesByModalityParams{
+		ModalityID:     modalityID,
+		OrganizationID: orgID,
+	})
+}
+
+func (r *repository) UpdateWeightCategory(ctx context.Context, arg db.UpdateWeightCategoryParams) (db.WeightCategory, error) {
+	return r.q.UpdateWeightCategory(ctx, arg)
+}

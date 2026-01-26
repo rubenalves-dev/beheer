@@ -82,3 +82,30 @@ SET
     updated_at = NOW()
 WHERE id = $1 AND organization_id = $2
 RETURNING *;
+
+-- name: CreateWeightCategory :one
+INSERT INTO weight_categories (
+    organization_id, modality_id, name, min_weight, max_weight, gender
+) VALUES (
+    $1, $2, $3, $4, $5, $6
+) RETURNING *;
+
+-- name: GetWeightCategoryByID :one
+SELECT * FROM weight_categories
+WHERE id = $1 AND organization_id = $2;
+
+-- name: ListWeightCategoriesByModality :many
+SELECT * FROM weight_categories
+WHERE modality_id = $1 AND organization_id = $2
+ORDER BY min_weight ASC;
+
+-- name: UpdateWeightCategory :one
+UPDATE weight_categories
+SET 
+    name = $3,
+    min_weight = $4,
+    max_weight = $5,
+    gender = $6,
+    updated_at = NOW()
+WHERE id = $1 AND organization_id = $2
+RETURNING *;
