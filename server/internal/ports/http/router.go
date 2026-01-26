@@ -5,6 +5,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/rs/cors"
 	"github.com/rubenalves-dev/beheer/internal/config"
+	"github.com/rubenalves-dev/beheer/internal/domain"
 	"net/http"
 )
 
@@ -29,8 +30,7 @@ func NewRouter(cfg *config.Config) http.Handler {
 	r.Use(c.Handler)
 
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"status":"OK"}`))
+		domain.RenderJSON(w, http.StatusOK, map[string]string{"status": "OK"})
 	})
 
 	// Auth Protected Routes Example
