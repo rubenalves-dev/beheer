@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/rubenalves-dev/beheer/internal/config"
+	"github.com/rubenalves-dev/beheer/internal/db"
 )
 
 func main() {
@@ -28,7 +29,16 @@ func main() {
 
 	logger.Info("starting application", "env", cfg.Env, "port", cfg.Port)
 
-	// 3. Setup Router
+	// 3. Database Connection
+	pool, err := db.NewPool(context.Background(), cfg.DBConnString)
+	if err != nil {
+		logger.Error("failed to connect to database", "error", err)
+		os.Exit(1)
+	}
+	defer pool.Close()
+	logger.Info("connected to database")
+
+	// 4. Setup Router
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
@@ -39,7 +49,7 @@ func main() {
 		w.Write([]byte("OK"))
 	})
 
-	// 4. Start Server
+	// 5. Start Server
 	server := &http.Server{
 		Addr:    fmt.Sprintf(":%d", cfg.Port),
 		Handler: r,
