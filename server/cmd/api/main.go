@@ -14,6 +14,9 @@ import (
 	"github.com/rubenalves-dev/beheer/internal/db"
 	"github.com/rubenalves-dev/beheer/internal/auth"
 	"github.com/rubenalves-dev/beheer/internal/membership"
+	"github.com/rubenalves-dev/beheer/internal/modality"
+	"github.com/rubenalves-dev/beheer/internal/billing"
+	"github.com/rubenalves-dev/beheer/internal/enrollment"
 	httpPort "github.com/rubenalves-dev/beheer/internal/ports/http"
 )
 
@@ -48,8 +51,17 @@ func main() {
 	memberRepo := membership.NewRepository(queries)
 	memberSvc := membership.NewService(memberRepo)
 
+	modalityRepo := modality.NewRepository(queries)
+	modalitySvc := modality.NewService(modalityRepo)
+
+	billingRepo := billing.NewRepository(queries)
+	billingSvc := billing.NewService(billingRepo)
+
+	enrollmentRepo := enrollment.NewRepository(queries)
+	enrollmentSvc := enrollment.NewService(enrollmentRepo, modalitySvc, billingSvc)
+
 	// 5. Setup Router
-	r := httpPort.NewRouter(cfg, authSvc, memberSvc)
+	r := httpPort.NewRouter(cfg, authSvc, memberSvc, modalitySvc, billingSvc, enrollmentSvc)
 
 	// 6. Start Server
 	server := &http.Server{

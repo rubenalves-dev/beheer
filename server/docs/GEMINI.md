@@ -21,3 +21,11 @@
 1.  **Entry Point:** `cmd/api/main.go`
 2.  **Config:** Set environment variables.
 3.  **Run:** `go run cmd/api/main.go`
+
+## 🛠️ Recent Changes
+
+- **Billing Module:** Implemented Invoices, InvoiceItems, and Subscriptions.
+- **Modality Module:** Implemented Modalities, Seasons, and ModalityPrices.
+- **Enrollment Module:** Implemented member enrollment with automated billing orchestration.
+- **Database Schema:** Added migrations `004_billing_schema.sql` and `005_enrollment_schema.sql`.
+- **API:** Added endpoints for billing, modalities, and enrollments.

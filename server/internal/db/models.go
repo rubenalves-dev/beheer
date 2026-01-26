@@ -142,6 +142,92 @@ func (ns NullGender) Value() (driver.Value, error) {
 	return string(ns.Gender), nil
 }
 
+type InvoiceItemType string
+
+const (
+	InvoiceItemTypeSUBSCRIPTION InvoiceItemType = "SUBSCRIPTION"
+	InvoiceItemTypeLESSONPACK   InvoiceItemType = "LESSON_PACK"
+	InvoiceItemTypePRODUCT      InvoiceItemType = "PRODUCT"
+	InvoiceItemTypeFEE          InvoiceItemType = "FEE"
+)
+
+func (e *InvoiceItemType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = InvoiceItemType(s)
+	case string:
+		*e = InvoiceItemType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for InvoiceItemType: %T", src)
+	}
+	return nil
+}
+
+type NullInvoiceItemType struct {
+	InvoiceItemType InvoiceItemType `json:"invoice_item_type"`
+	Valid           bool            `json:"valid"` // Valid is true if InvoiceItemType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullInvoiceItemType) Scan(value interface{}) error {
+	if value == nil {
+		ns.InvoiceItemType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.InvoiceItemType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullInvoiceItemType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.InvoiceItemType), nil
+}
+
+type SubscriptionPeriod string
+
+const (
+	SubscriptionPeriodMONTHLY SubscriptionPeriod = "MONTHLY"
+	SubscriptionPeriodANNUITY SubscriptionPeriod = "ANNUITY"
+)
+
+func (e *SubscriptionPeriod) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = SubscriptionPeriod(s)
+	case string:
+		*e = SubscriptionPeriod(s)
+	default:
+		return fmt.Errorf("unsupported scan type for SubscriptionPeriod: %T", src)
+	}
+	return nil
+}
+
+type NullSubscriptionPeriod struct {
+	SubscriptionPeriod SubscriptionPeriod `json:"subscription_period"`
+	Valid              bool               `json:"valid"` // Valid is true if SubscriptionPeriod is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullSubscriptionPeriod) Scan(value interface{}) error {
+	if value == nil {
+		ns.SubscriptionPeriod, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.SubscriptionPeriod.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullSubscriptionPeriod) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.SubscriptionPeriod), nil
+}
+
 type UserRole string
 
 const (
@@ -206,6 +292,19 @@ type DocumentRequirement struct {
 	CreatedAt      pgtype.Timestamptz `json:"created_at"`
 }
 
+type Enrollment struct {
+	ID             uuid.UUID          `json:"id"`
+	OrganizationID uuid.UUID          `json:"organization_id"`
+	MemberID       uuid.UUID          `json:"member_id"`
+	ModalityID     uuid.UUID          `json:"modality_id"`
+	SeasonID       uuid.UUID          `json:"season_id"`
+	EnrolledAt     pgtype.Timestamptz `json:"enrolled_at"`
+	ApprovedAt     pgtype.Timestamptz `json:"approved_at"`
+	RejectedAt     pgtype.Timestamptz `json:"rejected_at"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Graduation struct {
 	ID        uuid.UUID          `json:"id"`
 	MemberID  uuid.UUID          `json:"member_id"`
@@ -213,6 +312,35 @@ type Graduation struct {
 	Degree    string             `json:"degree"`
 	Notes     pgtype.Text        `json:"notes"`
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
+type Invoice struct {
+	ID             uuid.UUID          `json:"id"`
+	OrganizationID uuid.UUID          `json:"organization_id"`
+	MemberID       uuid.UUID          `json:"member_id"`
+	TotalAmount    pgtype.Numeric     `json:"total_amount"`
+	TotalDiscount  pgtype.Numeric     `json:"total_discount"`
+	FinalAmount    pgtype.Numeric     `json:"final_amount"`
+	Currency       string             `json:"currency"`
+	IssuedAt       pgtype.Timestamptz `json:"issued_at"`
+	DueDate        pgtype.Timestamptz `json:"due_date"`
+	PaidAt         pgtype.Timestamptz `json:"paid_at"`
+	CanceledAt     pgtype.Timestamptz `json:"canceled_at"`
+	RefundedAt     pgtype.Timestamptz `json:"refunded_at"`
+	Notes          pgtype.Text        `json:"notes"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
+}
+
+type InvoiceItem struct {
+	ID          uuid.UUID          `json:"id"`
+	InvoiceID   uuid.UUID          `json:"invoice_id"`
+	Description string             `json:"description"`
+	Amount      pgtype.Numeric     `json:"amount"`
+	Quantity    int32              `json:"quantity"`
+	TaxRate     pgtype.Numeric     `json:"tax_rate"`
+	Type        InvoiceItemType    `json:"type"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 }
 
 type LegalGuardian struct {
@@ -264,6 +392,30 @@ type MemberDocument struct {
 	RejectionReason pgtype.Text        `json:"rejection_reason"`
 }
 
+type Modality struct {
+	ID             uuid.UUID          `json:"id"`
+	OrganizationID uuid.UUID          `json:"organization_id"`
+	Name           string             `json:"name"`
+	Notes          pgtype.Text        `json:"notes"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
+}
+
+type ModalityPrice struct {
+	ID                uuid.UUID          `json:"id"`
+	OrganizationID    uuid.UUID          `json:"organization_id"`
+	SeasonID          uuid.UUID          `json:"season_id"`
+	ModalityID        uuid.UUID          `json:"modality_id"`
+	EnrollmentFee     pgtype.Numeric     `json:"enrollment_fee"`
+	AnnuityFee        pgtype.Numeric     `json:"annuity_fee"`
+	AnnuityAthleteFee pgtype.Numeric     `json:"annuity_athlete_fee"`
+	MedicalExamFee    pgtype.Numeric     `json:"medical_exam_fee"`
+	MonthlyFee        pgtype.Numeric     `json:"monthly_fee"`
+	PackSixLessonsFee pgtype.Numeric     `json:"pack_six_lessons_fee"`
+	CreatedAt         pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Organization struct {
 	ID         uuid.UUID          `json:"id"`
 	Name       string             `json:"name"`
@@ -278,6 +430,30 @@ type OrganizationUser struct {
 	UserID         uuid.UUID          `json:"user_id"`
 	Role           UserRole           `json:"role"`
 	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+}
+
+type Season struct {
+	ID             uuid.UUID          `json:"id"`
+	OrganizationID uuid.UUID          `json:"organization_id"`
+	Name           string             `json:"name"`
+	StartAt        pgtype.Timestamptz `json:"start_at"`
+	EndAt          pgtype.Timestamptz `json:"end_at"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt      pgtype.Timestamptz `json:"updated_at"`
+}
+
+type Subscription struct {
+	ID              uuid.UUID          `json:"id"`
+	OrganizationID  uuid.UUID          `json:"organization_id"`
+	MemberID        uuid.UUID          `json:"member_id"`
+	ModalityPriceID uuid.UUID          `json:"modality_price_id"`
+	Period          SubscriptionPeriod `json:"period"`
+	StartDate       pgtype.Timestamptz `json:"start_date"`
+	EndDate         pgtype.Timestamptz `json:"end_date"`
+	CanceledAt      pgtype.Timestamptz `json:"canceled_at"`
+	PausedAt        pgtype.Timestamptz `json:"paused_at"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
 }
 
 type User struct {
