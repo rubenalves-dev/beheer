@@ -12,3 +12,10 @@ lint:
 
 build:
 	go build -o bin/api cmd/api/main.go
+
+watch:
+	@if command -v air > /dev/null; then \
+	    air; \
+	else \
+	    echo "Air is not installed. Please install it with: go install github.com/air-verse/air@latest"; \
+	fi

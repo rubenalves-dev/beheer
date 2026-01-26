@@ -21,6 +21,7 @@
 1.  **Entry Point:** `cmd/api/main.go`
 2.  **Config:** Set environment variables.
 3.  **Run:** `go run cmd/api/main.go`
+4.  **Watch (Hot Reload):** `make watch` (Requires [Air](github.com/air-verse/air))
 
 ## 🛠️ Recent Changes
 
