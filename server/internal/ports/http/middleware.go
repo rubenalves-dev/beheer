@@ -9,19 +9,6 @@ import (
 	"github.com/rubenalves-dev/beheer/internal/domain"
 )
 
-type contextKey string
-
-const (
-	UserClaimsKey contextKey = "user_claims"
-)
-
-type UserClaims struct {
-	UserID         string `json:"user_id"`
-	OrganizationID string `json:"organization_id"`
-	Role           string `json:"role"`
-	jwt.RegisteredClaims
-}
-
 // AuthMiddleware validates the JWT token and injects UserClaims into the context.
 func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -39,7 +26,7 @@ func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
 			}
 
 			tokenString := parts[1]
-			claims := &UserClaims{}
+			claims := &domain.UserClaims{}
 
 			token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
 				return []byte(jwtSecret), nil
@@ -50,7 +37,7 @@ func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
 				return
 			}
 
-			ctx := context.WithValue(r.Context(), UserClaimsKey, claims)
+			ctx := context.WithValue(r.Context(), domain.UserClaimsKey, claims)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

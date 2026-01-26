@@ -4,12 +4,13 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/rs/cors"
+	"github.com/rubenalves-dev/beheer/internal/auth"
 	"github.com/rubenalves-dev/beheer/internal/config"
 	"github.com/rubenalves-dev/beheer/internal/domain"
 	"net/http"
 )
 
-func NewRouter(cfg *config.Config) http.Handler {
+func NewRouter(cfg *config.Config, authSvc auth.Service) http.Handler {
 	r := chi.NewRouter()
 
 	// Standard Middleware
@@ -32,6 +33,10 @@ func NewRouter(cfg *config.Config) http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		domain.RenderJSON(w, http.StatusOK, map[string]string{"status": "OK"})
 	})
+
+	// Auth
+	authHandler := NewAuthHandler(authSvc)
+	r.Post("/login", authHandler.Login)
 
 	// Auth Protected Routes Example
 	// r.Group(func(r chi.Router) {

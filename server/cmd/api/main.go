@@ -12,6 +12,7 @@ import (
 
 	"github.com/rubenalves-dev/beheer/internal/config"
 	"github.com/rubenalves-dev/beheer/internal/db"
+	"github.com/rubenalves-dev/beheer/internal/auth"
 	httpPort "github.com/rubenalves-dev/beheer/internal/ports/http"
 )
 
@@ -37,10 +38,15 @@ func main() {
 	defer pool.Close()
 	logger.Info("connected to database")
 
-	// 4. Setup Router
-	r := httpPort.NewRouter(cfg)
+	// 4. Repositories & Services
+	queries := db.New(pool)
+	authRepo := auth.NewRepository(queries)
+	authSvc := auth.NewService(authRepo, cfg.JWTSecret)
 
-	// 5. Start Server
+	// 5. Setup Router
+	r := httpPort.NewRouter(cfg, authSvc)
+
+	// 6. Start Server
 	server := &http.Server{
 		Addr:    fmt.Sprintf(":%d", cfg.Port),
 		Handler: r,

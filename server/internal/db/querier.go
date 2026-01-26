@@ -9,8 +9,12 @@ import (
 )
 
 type Querier interface {
+	CreateOrganization(ctx context.Context, arg CreateOrganizationParams) (Organization, error)
+	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	// This is a placeholder for sqlc to generate the initial files
 	HealthCheck(ctx context.Context) (int32, error)
+	LinkUserToOrganization(ctx context.Context, arg LinkUserToOrganizationParams) error
 }
 
 var _ Querier = (*Queries)(nil)
