@@ -39,11 +39,22 @@ func NewRouter(cfg *config.Config, authSvc auth.Service, memberSvc membership.Se
 	authHandler := NewAuthHandler(authSvc)
 	r.Post("/login", authHandler.Login)
 
-	// Auth Protected Routes Example
-	// r.Group(func(r chi.Router) {
-	//     r.Use(AuthMiddleware(cfg.JWTSecret))
-	//     r.Get("/api/v1/private", privateHandler)
-	// })
+	// Membership
+	memberHandler := NewMembershipHandler(memberSvc)
+	r.Group(func(r chi.Router) {
+		r.Use(AuthMiddleware(cfg.JWTSecret))
+		
+		r.Route("/api/v1/members", func(r chi.Router) {
+			r.Post("/", memberHandler.Create)
+			r.Get("/", memberHandler.List)
+			r.Route("/{id}", func(r chi.Router) {
+				r.Get("/", memberHandler.Get)
+				r.Put("/", memberHandler.Update)
+				r.Delete("/", memberHandler.Archive)
+				r.Get("/profile", memberHandler.GetFullProfile)
+			})
+		})
+	})
 
 	return r
 }
