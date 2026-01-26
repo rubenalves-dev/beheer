@@ -13,6 +13,7 @@ import (
 	"github.com/rubenalves-dev/beheer/internal/config"
 	"github.com/rubenalves-dev/beheer/internal/db"
 	"github.com/rubenalves-dev/beheer/internal/auth"
+	"github.com/rubenalves-dev/beheer/internal/membership"
 	httpPort "github.com/rubenalves-dev/beheer/internal/ports/http"
 )
 
@@ -40,11 +41,15 @@ func main() {
 
 	// 4. Repositories & Services
 	queries := db.New(pool)
+	
 	authRepo := auth.NewRepository(queries)
 	authSvc := auth.NewService(authRepo, cfg.JWTSecret)
 
+	memberRepo := membership.NewRepository(queries)
+	memberSvc := membership.NewService(memberRepo)
+
 	// 5. Setup Router
-	r := httpPort.NewRouter(cfg, authSvc)
+	r := httpPort.NewRouter(cfg, authSvc, memberSvc)
 
 	// 6. Start Server
 	server := &http.Server{

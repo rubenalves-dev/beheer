@@ -5,12 +5,13 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/rs/cors"
 	"github.com/rubenalves-dev/beheer/internal/auth"
+	"github.com/rubenalves-dev/beheer/internal/membership"
 	"github.com/rubenalves-dev/beheer/internal/config"
 	"github.com/rubenalves-dev/beheer/internal/domain"
 	"net/http"
 )
 
-func NewRouter(cfg *config.Config, authSvc auth.Service) http.Handler {
+func NewRouter(cfg *config.Config, authSvc auth.Service, memberSvc membership.Service) http.Handler {
 	r := chi.NewRouter()
 
 	// Standard Middleware
