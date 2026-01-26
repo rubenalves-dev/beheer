@@ -1,0 +1,43 @@
+package http
+
+import (
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+	"github.com/rs/cors"
+	"github.com/rubenalves-dev/beheer/internal/config"
+	"net/http"
+)
+
+func NewRouter(cfg *config.Config) http.Handler {
+	r := chi.NewRouter()
+
+	// Standard Middleware
+	r.Use(middleware.RequestID)
+	r.Use(middleware.RealIP)
+	r.Use(middleware.Logger) // In production, we might want a custom slog middleware
+	r.Use(middleware.Recoverer)
+
+	// CORS
+	c := cors.New(cors.Options{
+		AllowedOrigins:   []string{"*"}, // Adjust as needed
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+		ExposedHeaders:   []string{"Link"},
+		AllowCredentials: true,
+		MaxAge:           300,
+	})
+	r.Use(c.Handler)
+
+	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"status":"OK"}`))
+	})
+
+	// Auth Protected Routes Example
+	// r.Group(func(r chi.Router) {
+	//     r.Use(AuthMiddleware(cfg.JWTSecret))
+	//     r.Get("/api/v1/private", privateHandler)
+	// })
+
+	return r
+}

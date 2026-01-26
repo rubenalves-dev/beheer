@@ -12,6 +12,7 @@ type Config struct {
 	Port         int    `env:"PORT" envDefault:"8080"`
 	Env          string `env:"ENV" envDefault:"development"`
 	DBConnString string `env:"DB_CONN_STRING,required"`
+	JWTSecret    string `env:"JWT_SECRET,required"`
 }
 
 func Load() (*Config, error) {
