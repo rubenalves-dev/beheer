@@ -12,6 +12,136 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type DocumentScope string
+
+const (
+	DocumentScopeMEMBER   DocumentScope = "MEMBER"
+	DocumentScopeATHLETE  DocumentScope = "ATHLETE"
+	DocumentScopeMODALITY DocumentScope = "MODALITY"
+)
+
+func (e *DocumentScope) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = DocumentScope(s)
+	case string:
+		*e = DocumentScope(s)
+	default:
+		return fmt.Errorf("unsupported scan type for DocumentScope: %T", src)
+	}
+	return nil
+}
+
+type NullDocumentScope struct {
+	DocumentScope DocumentScope `json:"document_scope"`
+	Valid         bool          `json:"valid"` // Valid is true if DocumentScope is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullDocumentScope) Scan(value interface{}) error {
+	if value == nil {
+		ns.DocumentScope, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.DocumentScope.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullDocumentScope) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.DocumentScope), nil
+}
+
+type DocumentType string
+
+const (
+	DocumentTypeCC            DocumentType = "CC"
+	DocumentTypeBI            DocumentType = "BI"
+	DocumentTypePASSPORT      DocumentType = "PASSPORT"
+	DocumentTypeDRIVERLICENSE DocumentType = "DRIVER_LICENSE"
+)
+
+func (e *DocumentType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = DocumentType(s)
+	case string:
+		*e = DocumentType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for DocumentType: %T", src)
+	}
+	return nil
+}
+
+type NullDocumentType struct {
+	DocumentType DocumentType `json:"document_type"`
+	Valid        bool         `json:"valid"` // Valid is true if DocumentType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullDocumentType) Scan(value interface{}) error {
+	if value == nil {
+		ns.DocumentType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.DocumentType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullDocumentType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.DocumentType), nil
+}
+
+type Gender string
+
+const (
+	GenderMALE   Gender = "MALE"
+	GenderFEMALE Gender = "FEMALE"
+	GenderOTHER  Gender = "OTHER"
+)
+
+func (e *Gender) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = Gender(s)
+	case string:
+		*e = Gender(s)
+	default:
+		return fmt.Errorf("unsupported scan type for Gender: %T", src)
+	}
+	return nil
+}
+
+type NullGender struct {
+	Gender Gender `json:"gender"`
+	Valid  bool   `json:"valid"` // Valid is true if Gender is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullGender) Scan(value interface{}) error {
+	if value == nil {
+		ns.Gender, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.Gender.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullGender) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.Gender), nil
+}
+
 type UserRole string
 
 const (
@@ -52,6 +182,86 @@ func (ns NullUserRole) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.UserRole), nil
+}
+
+type Athlete struct {
+	MemberID             uuid.UUID          `json:"member_id"`
+	IsFederated          bool               `json:"is_federated"`
+	FederationID         pgtype.Text        `json:"federation_id"`
+	IsCompetitor         bool               `json:"is_competitor"`
+	InsuranceNumber      pgtype.Text        `json:"insurance_number"`
+	Weight               pgtype.Float8      `json:"weight"`
+	Height               pgtype.Float8      `json:"height"`
+	PackLessonsRemaining int32              `json:"pack_lessons_remaining"`
+	MedicalExamExpiresAt pgtype.Timestamptz `json:"medical_exam_expires_at"`
+}
+
+type DocumentRequirement struct {
+	ID             uuid.UUID          `json:"id"`
+	OrganizationID uuid.UUID          `json:"organization_id"`
+	ModalityID     pgtype.UUID        `json:"modality_id"`
+	Name           string             `json:"name"`
+	Description    pgtype.Text        `json:"description"`
+	Scope          DocumentScope      `json:"scope"`
+	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+}
+
+type Graduation struct {
+	ID        uuid.UUID          `json:"id"`
+	MemberID  uuid.UUID          `json:"member_id"`
+	Date      pgtype.Date        `json:"date"`
+	Degree    string             `json:"degree"`
+	Notes     pgtype.Text        `json:"notes"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
+type LegalGuardian struct {
+	MemberID      uuid.UUID        `json:"member_id"`
+	FullName      string           `json:"full_name"`
+	DocumentType  NullDocumentType `json:"document_type"`
+	DocumentValue pgtype.Text      `json:"document_value"`
+	VatNumber     pgtype.Text      `json:"vat_number"`
+	Relationship  pgtype.Text      `json:"relationship"`
+}
+
+type Member struct {
+	ID                uuid.UUID          `json:"id"`
+	OrganizationID    uuid.UUID          `json:"organization_id"`
+	YearlyIDCounter   int32              `json:"yearly_id_counter"`
+	CustomID          pgtype.Text        `json:"custom_id"`
+	FullName          string             `json:"full_name"`
+	Email             pgtype.Text        `json:"email"`
+	Phone             pgtype.Text        `json:"phone"`
+	Address           pgtype.Text        `json:"address"`
+	ZipCode           pgtype.Text        `json:"zip_code"`
+	City              pgtype.Text        `json:"city"`
+	Country           pgtype.Text        `json:"country"`
+	Nif               pgtype.Text        `json:"nif"`
+	DocumentType      NullDocumentType   `json:"document_type"`
+	DocumentValue     pgtype.Text        `json:"document_value"`
+	Birthday          pgtype.Date        `json:"birthday"`
+	PlaceOfBirth      pgtype.Text        `json:"place_of_birth"`
+	Gender            NullGender         `json:"gender"`
+	Occupation        pgtype.Text        `json:"occupation"`
+	ProfilePictureUrl pgtype.Text        `json:"profile_picture_url"`
+	GdprAcceptedAt    pgtype.Timestamptz `json:"gdpr_accepted_at"`
+	CreatedAt         pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
+	ArchivedAt        pgtype.Timestamptz `json:"archived_at"`
+}
+
+type MemberDocument struct {
+	ID              uuid.UUID          `json:"id"`
+	MemberID        uuid.UUID          `json:"member_id"`
+	RequirementID   uuid.UUID          `json:"requirement_id"`
+	FilePath        string             `json:"file_path"`
+	FileName        string             `json:"file_name"`
+	FileType        pgtype.Text        `json:"file_type"`
+	ExpiresAt       pgtype.Date        `json:"expires_at"`
+	VerifiedAt      pgtype.Timestamptz `json:"verified_at"`
+	RejectedAt      pgtype.Timestamptz `json:"rejected_at"`
+	UploadedAt      pgtype.Timestamptz `json:"uploaded_at"`
+	RejectionReason pgtype.Text        `json:"rejection_reason"`
 }
 
 type Organization struct {

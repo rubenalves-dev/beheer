@@ -6,15 +6,30 @@ package db
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 type Querier interface {
+	ArchiveMember(ctx context.Context, arg ArchiveMemberParams) error
+	CreateDocumentRequirement(ctx context.Context, arg CreateDocumentRequirementParams) (DocumentRequirement, error)
+	CreateGraduation(ctx context.Context, arg CreateGraduationParams) (Graduation, error)
+	CreateMember(ctx context.Context, arg CreateMemberParams) (Member, error)
 	CreateOrganization(ctx context.Context, arg CreateOrganizationParams) (Organization, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	GetMemberByID(ctx context.Context, arg GetMemberByIDParams) (Member, error)
+	GetMemberFullProfile(ctx context.Context, arg GetMemberFullProfileParams) (GetMemberFullProfileRow, error)
 	GetUserByEmail(ctx context.Context, email string) (GetUserByEmailRow, error)
 	// This is a placeholder for sqlc to generate the initial files
 	HealthCheck(ctx context.Context) (int32, error)
 	LinkUserToOrganization(ctx context.Context, arg LinkUserToOrganizationParams) error
+	ListDocumentRequirements(ctx context.Context, organizationID uuid.UUID) ([]DocumentRequirement, error)
+	ListMemberDocuments(ctx context.Context, memberID uuid.UUID) ([]ListMemberDocumentsRow, error)
+	ListMemberGraduations(ctx context.Context, memberID uuid.UUID) ([]Graduation, error)
+	ListMembers(ctx context.Context, organizationID uuid.UUID) ([]Member, error)
+	UpdateMember(ctx context.Context, arg UpdateMemberParams) (Member, error)
+	UploadMemberDocument(ctx context.Context, arg UploadMemberDocumentParams) (MemberDocument, error)
+	UpsertAthlete(ctx context.Context, arg UpsertAthleteParams) (Athlete, error)
 }
 
 var _ Querier = (*Queries)(nil)
