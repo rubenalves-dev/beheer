@@ -16,10 +16,19 @@ type User struct {
 	Role           db.NullUserRole
 }
 
-type Repository interface {
-	GetUserByEmail(ctx context.Context, email string) (*User, error)
-}
-
 type Service interface {
 	Login(ctx context.Context, email, password string) (string, error)
+	Register(ctx context.Context, params RegisterParams) error
+}
+
+type RegisterParams struct {
+	Email            string
+	Password         string
+	FullName         string
+	OrganizationName string
+}
+
+type Repository interface {
+	GetUserByEmail(ctx context.Context, email string) (*User, error)
+	CreateUserWithOrganization(ctx context.Context, user db.CreateUserParams, org db.CreateOrganizationParams) error
 }

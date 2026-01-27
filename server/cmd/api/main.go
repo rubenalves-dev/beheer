@@ -45,7 +45,7 @@ func main() {
 	// 4. Repositories & Services
 	queries := db.New(pool)
 	
-	authRepo := auth.NewRepository(queries)
+	authRepo := auth.NewRepository(pool)
 	authSvc := auth.NewService(authRepo, cfg.JWTSecret)
 
 	memberRepo := membership.NewRepository(queries)

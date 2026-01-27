@@ -6,6 +6,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+	"github.com/rubenalves-dev/beheer/internal/db"
 	"github.com/rubenalves-dev/beheer/internal/domain"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -60,4 +61,32 @@ func (s *service) Login(ctx context.Context, email, password string) (string, er
 	}
 
 	return tokenString, nil
+}
+
+func (s *service) Register(ctx context.Context, params RegisterParams) error {
+	// 1. Hash Password
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(params.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+
+	// 2. Generate Slug
+	// Simple slug generation: lowercase and replace spaces with hyphens
+	slug := domain.GenerateSlug(params.OrganizationName)
+
+	// 3. Create User and Organization
+	err = s.repo.CreateUserWithOrganization(ctx, db.CreateUserParams{
+		Email:        params.Email,
+		PasswordHash: string(hashedPassword),
+		FullName:     params.FullName,
+	}, db.CreateOrganizationParams{
+		Name: params.OrganizationName,
+		Slug: slug,
+	})
+
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

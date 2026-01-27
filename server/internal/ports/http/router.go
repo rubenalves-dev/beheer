@@ -41,6 +41,7 @@ func NewRouter(cfg *config.Config, authSvc auth.Service, memberSvc membership.Se
 	// Auth
 	authHandler := NewAuthHandler(authSvc)
 	r.Post("/login", authHandler.Login)
+	r.Post("/register", authHandler.Register)
 
 	// Protected Routes
 	r.Group(func(r chi.Router) {
